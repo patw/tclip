@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ meta.title or 'untitled' }} — tclip</title>
+<style>
+  :root { --bg: #ffffff; --fg: #24292f; --accent: #0969da; --border: #d0d7de; --card: #f6f8fa; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+         background: var(--bg); color: var(--fg); max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
+  h1 a { color: var(--fg); text-decoration: none; font-size: 1.2rem; }
+  .meta { color: #57606a; font-size: 0.85rem; margin: 0.5rem 0 1.5rem; }
+  .body { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 1.5rem; line-height: 1.6; }
+  .body p { margin-bottom: 0.75rem; }
+  .body h1, .body h2, .body h3, .body h4 { margin: 1.25rem 0 0.5rem; }
+  .body ul, .body ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  .body li { margin-bottom: 0.25rem; }
+  .body pre, .body code { background: #eaeef2; border-radius: 4px; padding: 0.15em 0.4em; font-size: 0.9em; }
+  .body pre { padding: 1rem; overflow-x: auto; margin: 0.75rem 0; }
+  .body blockquote { border-left: 3px solid var(--border); padding-left: 1rem; color: #57606a; margin: 0.75rem 0; }
+  .body table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; }
+  .body th, .body td { border: 1px solid var(--border); padding: 0.4rem 0.75rem; text-align: left; }
+  .body th { background: #eaeef2; }
+  .body a { color: var(--accent); }
+  .back { display: inline-block; margin-top: 1.5rem; color: var(--accent); text-decoration: none; font-size: 0.85rem; }
+  .back:hover { text-decoration: underline; }
+  .actions { display: flex; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+  .btn-delete { background: none; border: 1px solid #cf222e; border-radius: 4px; color: #cf222e; cursor: pointer; font-size: 0.85rem; padding: 0.35rem 0.75rem; }
+  .btn-delete:hover { background: #fff2f0; }
+</style>
+</head>
+<body>
+<h1><a href="{{ base_url }}/">📋</a> {{ meta.title or 'untitled' }}</h1>
+<div class="meta">
+  by <strong>{{ meta.user }}</strong> &middot; {{ meta.created_at[:19]|replace('T', ' ') }}
+  {% if meta.unlisted %}&middot; <span style="background: #eaeef2; border-radius: 3px; padding: 0.1em 0.45em; font-size: 0.78em; font-weight: 500;">unlisted</span>{% endif %}
+</div>
+
+<div class="body">
+  {{ body|safe }}
+</div>
+
+<div class="actions">
+  <a href="{{ base_url }}/" class="back">← all clips</a>
+  {% if can_delete %}
+  <form method="post" action="{{ base_url }}/{{ meta.slug }}/delete" onsubmit="return confirm('Delete this clip?')">
+    <button type="submit" class="btn-delete">delete clip</button>
+  </form>
+  {% endif %}
+</div>
+</body>
+</html>

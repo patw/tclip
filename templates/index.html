@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tclip</title>
+<style>
+  :root { --bg: #ffffff; --fg: #24292f; --accent: #0969da; --border: #d0d7de; --card: #f6f8fa; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+         background: var(--bg); color: var(--fg); max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
+  h1 { font-size: 1.4rem; margin-bottom: 0.25rem; }
+  h1 a { color: var(--fg); text-decoration: none; }
+  .sub { color: #57606a; font-size: 0.85rem; margin-bottom: 1.5rem; }
+  .clip { border: 1px solid var(--border); border-radius: 6px; padding: 1rem; margin-bottom: 0.75rem; background: var(--card); }
+  .clip-title { font-size: 1rem; margin-bottom: 0.25rem; }
+  .clip-title a { color: var(--accent); text-decoration: none; }
+  .clip-title a:hover { text-decoration: underline; }
+  .clip-meta { font-size: 0.75rem; color: #57606a; }
+  .clip-body-preview { margin-top: 0.5rem; font-size: 0.85rem; color: #57606a; max-height: 4em; overflow: hidden; }
+  .nav { margin-top: 1.5rem; }
+  .nav a, .new-clip { display: inline-block; padding: 0.4rem 0.8rem; border: 1px solid var(--border);
+                        border-radius: 4px; color: var(--accent); text-decoration: none; font-size: 0.85rem; }
+  .nav a:hover, .new-clip:hover { background: #eaeef2; }
+  .empty { color: #57606a; font-style: italic; margin-top: 2rem; text-align: center; }
+  .error { background: #fff2f0; border: 1px solid #cf222e; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 1rem; color: #cf222e; font-size: 0.85rem; }
+  .clip-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+  .btn-delete { background: none; border: 1px solid #cf222e; border-radius: 4px; color: #cf222e; cursor: pointer; font-size: 0.75rem; padding: 0.2rem 0.5rem; line-height: 1.4; white-space: nowrap; flex-shrink: 0; }
+  .btn-delete:hover { background: #fff2f0; }
+</style>
+</head>
+<body>
+<h1><a href="/">📋 tclip</a></h1>
+<p class="sub">text clipping service — last {{ clips|length }} clips</p>
+
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+{% if clips %}
+  {% for c in clips %}
+  <div class="clip">
+    <div class="clip-header">
+      <div class="clip-title">
+        <a href="{{ base_url }}/{{ c.slug }}">{{ c.title or 'untitled' }}</a>
+      </div>
+      {% if can_delete %}
+      <form method="post" action="{{ base_url }}/{{ c.slug }}/delete" onsubmit="return confirm('Delete this clip?')">
+        <button type="submit" class="btn-delete">delete</button>
+      </form>
+      {% endif %}
+    </div>
+    <div class="clip-meta">
+      by <strong>{{ c.user }}</strong> &middot; {{ c.created_at[:19]|replace('T', ' ') }}
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <p class="empty">no clips yet — <a href="{{ base_url }}/clip">create one</a></p>
+{% endif %}
+
+<div class="nav">
+  <a href="{{ base_url }}/clip" class="new-clip">+ new clip</a>
+</div>
+</body>
+</html>
