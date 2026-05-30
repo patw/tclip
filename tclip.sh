@@ -29,12 +29,4 @@ DEBUG="${DEBUG:-false}"
 
 echo "Starting tclip on $HOST:$PORT"
 
-if [[ "$DEBUG" == "true" ]]; then
-    exec "$VENV_DIR/bin/python" app.py
-else
-    exec "$VENV_DIR/bin/gunicorn" \
-        --bind "$HOST:$PORT" \
-        --workers 2 \
-        --access-logfile - \
-        app:app
-fi
+exec "$VENV_DIR/bin/python" app.py

@@ -26,12 +26,11 @@ pip install -r requirements.txt
 ## Running
 
 ```bash
-python app.py          # dev server on :5000
-# or
-flask run
-# or (production)
-gunicorn app:app
+python app.py   # starts on :5000
+# or use tclip.sh which handles venv setup automatically
 ```
+
+tclip runs Flask's built-in single-threaded server. It's intentionally low-traffic — no production WSGI server needed.
 
 ## Configuration
 

@@ -2,5 +2,4 @@ flask>=3.0
 bleach>=6.0
 python-dotenv>=1.0
 tinycss2>=1.0
-gunicorn>=22.0
 moofile>=0.1
