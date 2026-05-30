@@ -25,7 +25,7 @@
   .body a { color: var(--accent); }
   .back { display: inline-block; margin-top: 1.5rem; color: var(--accent); text-decoration: none; font-size: 0.85rem; }
   .back:hover { text-decoration: underline; }
-  .actions { display: flex; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+  .actions { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
   .btn-delete { background: none; border: 1px solid #cf222e; border-radius: 4px; color: #cf222e; cursor: pointer; font-size: 0.85rem; padding: 0.35rem 0.75rem; }
   .btn-delete:hover { background: #fff2f0; }
 </style>
@@ -37,10 +37,6 @@
   {% if meta.unlisted %}&middot; <span style="background: #eaeef2; border-radius: 3px; padding: 0.1em 0.45em; font-size: 0.78em; font-weight: 500;">unlisted</span>{% endif %}
 </div>
 
-<div class="body">
-  {{ body|safe }}
-</div>
-
 <div class="actions">
   <a href="{{ base_url }}/" class="back">← all clips</a>
   {% if can_delete %}
@@ -48,6 +44,10 @@
     <button type="submit" class="btn-delete">delete clip</button>
   </form>
   {% endif %}
+</div>
+
+<div class="body">
+  {{ body|safe }}
 </div>
 </body>
 </html>
