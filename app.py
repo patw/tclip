@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """tclip — a tiny formatted-text clipping service."""
 
+import html
 import json
 import os
 import re
@@ -69,6 +70,7 @@ ALLOWED_TAGS = [
 ]
 ALLOWED_ATTRS = {
     "a": ["href", "title", "rel"],
+    "code": ["class"],  # allow language markers (e.g. class="language-python") for future syntax highlighting
     "img": ["src", "alt", "width", "height"],
     "td": ["colspan", "rowspan"],
     "th": ["colspan", "rowspan"],
@@ -91,6 +93,45 @@ def _sanitize(html_str: str) -> str:
         css_sanitizer=css_sanitizer,
         strip=True,
     )
+
+
+# --- heading anchors + table of contents ----------------------------------
+# Long-form clips (research reports, audits) benefit from jump links and a TOC.
+_HEADING_RE = re.compile(r'<h([1-6])([^>]*)>(.*?)</h\1>', re.IGNORECASE | re.DOTALL)
+
+
+def _slugify(text: str) -> str:
+    """Turn heading text into a URL-safe kebab-case fragment id."""
+    s = re.sub(r'<[^>]+>', '', text)   # drop any inline tags
+    s = html.unescape(s)
+    s = s.lower()
+    s = re.sub(r'[^a-z0-9]+', '-', s).strip('-')
+    return s
+
+
+def _build_heading_index(body: str):
+    """Add stable id attributes to headings and build a table of contents.
+
+    Returns (modified_body, toc_items) where toc_items is a list of
+    {"level": int, "id": str, "text": str}, in document order.
+    """
+    used: dict[str, int] = {}
+    toc: list[dict] = []
+
+    def _repl(m):
+        level = int(m.group(1))
+        attrs = re.sub(r'\bid\s*=\s*["\'][^"\']*["\']', '', m.group(2))
+        inner = m.group(3)
+        base = _slugify(inner) or "section"
+        count = used.get(base, 0) + 1
+        used[base] = count
+        uid = base if count == 1 else f"{base}-{count}"
+        plain = re.sub(r'<[^>]+>', '', inner).strip()
+        toc.append({"level": level, "id": uid, "text": plain})
+        return f'<h{level} id="{uid}"{attrs}>{inner}</h{level}>'
+
+    modified = _HEADING_RE.sub(_repl, body)
+    return modified, toc
 
 
 # --- IP check ----------------------------------------------------------
@@ -223,8 +264,29 @@ def view_clip(slug: str):
         abort(404)
 
     body = _load_body(slug)
+    body, toc = _build_heading_index(body)
+    toc_min = min((i["level"] for i in toc), default=1)
     can_delete = _ip_allowed(_client_ip())
-    return render_template("view_clip.html", meta=meta, body=body, base_url=BASE_URL, can_delete=can_delete)
+    return render_template(
+        "view_clip.html",
+        meta=meta, body=body, toc=toc, toc_min=toc_min,
+        base_url=BASE_URL, can_delete=can_delete,
+    )
+
+
+@app.route("/print/<slug>")
+def print_clip(slug: str):
+    """Print/PDF-friendly view of a clip (no nav/delete, print stylesheet)."""
+    if len(slug) > 20 or not all(c in "0123456789abcdef" for c in slug):
+        abort(404)
+
+    meta = _load_meta(slug)
+    if meta is None:
+        abort(404)
+
+    body = _load_body(slug)
+    body, _toc = _build_heading_index(body)
+    return render_template("print_view.html", meta=meta, body=body, base_url=BASE_URL)
 
 
 @app.route("/<slug>/delete", methods=["POST"])

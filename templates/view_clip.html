@@ -25,6 +25,15 @@
   .body a { color: var(--accent); }
   .back { display: inline-block; margin-top: 1.5rem; color: var(--accent); text-decoration: none; font-size: 0.85rem; }
   .back:hover { text-decoration: underline; }
+  .toc { border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 1.25rem; }
+  .toc summary { cursor: pointer; font-weight: 600; margin-bottom: 0.35rem; }
+  .toc a { display: block; color: var(--accent); text-decoration: none; padding: 0.12rem 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .toc a:hover { text-decoration: underline; }
+  @media print {
+    .actions, .back { display: none; }
+    body { max-width: 100%; padding: 1rem; }
+    .body { border: none; box-shadow: none; background: #fff; padding: 0; }
+  }
   .actions { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
   .btn-delete { background: none; border: 1px solid #cf222e; border-radius: 4px; color: #cf222e; cursor: pointer; font-size: 0.85rem; padding: 0.35rem 0.75rem; }
   .btn-delete:hover { background: #fff2f0; }
@@ -39,6 +48,7 @@
 
 <div class="actions">
   <a href="{{ base_url }}/" class="back">← all clips</a>
+  <a href="{{ base_url }}/print/{{ meta.slug }}" class="back" style="margin-top:0;">🖨️ print / PDF</a>
   {% if can_delete %}
   <form method="post" action="{{ base_url }}/{{ meta.slug }}/delete" onsubmit="return confirm('Delete this clip?')">
     <button type="submit" class="btn-delete">delete clip</button>
@@ -47,6 +57,14 @@
 </div>
 
 <div class="body">
+  {% if toc %}
+  <details class="toc" open>
+    <summary>Table of contents</summary>
+    {% for item in toc %}
+    <a href="#{{ item.id }}" style="padding-left: {{ (item.level - toc_min) * 14 }}px;">{{ item.text }}</a>
+    {% endfor %}
+  </details>
+  {% endif %}
   {{ body|safe }}
 </div>
 </body>

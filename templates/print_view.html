@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ meta.title or 'untitled' }} — print/PDF</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+         color: #1a1a1a; max-width: 800px; margin: 0 auto; padding: 2rem; line-height: 1.6; }
+  h1 { font-size: 1.5rem; border-bottom: 2px solid #333; padding-bottom: 0.5rem; margin: 0 0 0.5rem; }
+  .meta { color: #444; font-size: 0.85rem; margin-bottom: 1.5rem; }
+  p { margin-bottom: 0.75rem; }
+  h1, h2, h3, h4, h5, h6 { margin: 1.25rem 0 0.5rem; }
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin-bottom: 0.25rem; }
+  pre, code { background: #f4f4f4; border-radius: 4px; padding: 0.15em 0.4em; font-size: 0.9em; }
+  pre { padding: 1rem; overflow-x: auto; margin: 0.75rem 0; white-space: pre-wrap; }
+  blockquote { border-left: 3px solid #ddd; padding-left: 1rem; color: #555; margin: 0.75rem 0; }
+  table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; }
+  th, td { border: 1px solid #999; padding: 0.4rem 0.6rem; text-align: left; }
+  th { background: #f0f0f0; }
+  a { color: #0645ad; }
+  @media screen { .noprint { display: none; } }
+</style>
+</head>
+<body>
+<div class="noprint">
+  <p><a href="{{ base_url }}/{{ meta.slug }}">← back to clip</a> &middot;
+     use your browser's <strong>Print / Save as PDF</strong> (Ctrl+P).</p>
+</div>
+<h1>{{ meta.title or 'untitled' }}</h1>
+<div class="meta">by {{ meta.user }} &middot; {{ meta.created_at[:19]|replace('T', ' ') }}
+  {% if meta.unlisted %}&middot; unlisted{% endif %}</div>
+
+<div>
+  {{ body|safe }}
+</div>
+</body>
+</html>
