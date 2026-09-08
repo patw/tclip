@@ -187,22 +187,46 @@ def _load_body(slug: str) -> str:
     return path.read_text()
 
 
-def _recent_clips(limit: int = 50) -> list[dict]:
+def _recent_clips(limit: int = 50, skip: int = 0) -> list[dict]:
     """Return most recent public clips, newest first."""
     return (
         _db.find({"unlisted": False})
         .sort("created_at", descending=True)
+        .skip(skip)
         .limit(limit)
         .to_list()
     )
 
 
+def _public_clip_count() -> int:
+    return _db.count({"unlisted": False})
+
+
 # --- routes ------------------------------------------------------------
 @app.route("/")
 def index():
-    clips = _recent_clips(limit=CLIPS_PER_PAGE)
+    per_page = CLIPS_PER_PAGE
+    total = _public_clip_count()
+    pages = max(1, (total + per_page - 1) // per_page)
+
+    page = request.args.get("page", 1, type=int)
+    if page < 1:
+        page = 1
+    elif page > pages:
+        page = pages
+
+    skip = (page - 1) * per_page
+    clips = _recent_clips(limit=per_page, skip=skip)
     can_delete = _ip_allowed(_client_ip())
-    return render_template("index.html", clips=clips, base_url=BASE_URL, can_delete=can_delete)
+    return render_template(
+        "index.html",
+        clips=clips,
+        base_url=BASE_URL,
+        can_delete=can_delete,
+        page=page,
+        pages=pages,
+        total=total,
+    )
 
 
 @app.route("/clip", methods=["GET", "POST"])
