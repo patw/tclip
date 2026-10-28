@@ -333,8 +333,18 @@ def delete_clip(slug: str):
 
 @app.errorhandler(404)
 def _not_found(e):
-    return render_template("index.html", clips=_recent_clips(limit=CLIPS_PER_PAGE),
-                           base_url=BASE_URL, error="Clip not found."), 404
+    total = _public_clip_count()
+    pages = max(1, (total + CLIPS_PER_PAGE - 1) // CLIPS_PER_PAGE)
+    return render_template(
+        "index.html",
+        clips=_recent_clips(limit=CLIPS_PER_PAGE),
+        base_url=BASE_URL,
+        error="Clip not found.",
+        can_delete=_ip_allowed(_client_ip()),
+        page=1,
+        pages=pages,
+        total=total,
+    ), 404
 
 
 # --- run ---------------------------------------------------------------
