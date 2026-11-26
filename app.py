@@ -22,8 +22,11 @@ app = Flask(__name__)
 
 # --- config -----------------------------------------------------------
 BASE_DIR = Path(__file__).resolve().parent
-CLIPS_DIR = BASE_DIR / "clips"
-CLIPS_DIR.mkdir(exist_ok=True)
+# CLIPS_DIR defaults to the checkout (today's behaviour) but can be pointed anywhere via
+# the environment. State beside code is convenient on a single box and wrong once the code
+# is a git working tree; hosting it under ~/.local/share/<svc> keeps the two apart.
+CLIPS_DIR = Path(os.getenv("CLIPS_DIR", BASE_DIR / "clips"))
+CLIPS_DIR.mkdir(parents=True, exist_ok=True)
 
 _db = Collection(str(CLIPS_DIR / "clips.bson"), indexes=["slug", "unlisted"])
 
@@ -350,4 +353,10 @@ def _not_found(e):
 # --- run ---------------------------------------------------------------
 if __name__ == "__main__":
     debug = os.getenv("DEBUG", "false").lower() == "true"
-    app.run(debug=debug, host="0.0.0.0", port=5000)
+    # HOST/PORT come from the environment so this file survives a host move unchanged;
+    # 0.0.0.0:5000 stays the default, i.e. today's deployment behaviour.
+    app.run(
+        debug=debug,
+        host=os.getenv("HOST", "0.0.0.0"),
+        port=int(os.getenv("PORT", "5000")),
+    )

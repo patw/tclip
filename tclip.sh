@@ -26,6 +26,9 @@ fi
 HOST="${HOST:-0.0.0.0}"
 PORT="${PORT:-5000}"
 DEBUG="${DEBUG:-false}"
+# Export them: app.py reads HOST/PORT/DEBUG from the environment. Without this the
+# wrapper's defaults were decorative and the port was effectively hardcoded.
+export HOST PORT DEBUG
 
 echo "Starting tclip on $HOST:$PORT"
 
